@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אפליקציה – כניסה עם מקלדת (טקסט כהה)</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== Tokens (BuyMe app) ===== */
+  :root{
+    --app-yellow:#FFC400; --app-yellow-hover:#F0B800;
+    --magenta:#DF0F65; --link:#1E879B; --error:#F01F39;
+    --g02:#E1E4EA; --g03:#BDC4D1; --g04:#79849A; --g05:#4F5869; --g06:#323A48; --g07:#262B36;
+    --kb-h:280px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Open Sans Hebrew','Open Sans',Arial,sans-serif;background:var(--g02);color:var(--g06);
+    min-height:100vh;padding:32px 16px;
+  }
+  .page{max-width:820px;margin:0 auto;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start}
+
+  /* ===== Notes panel ===== */
+  .notes{width:380px;max-width:100%;text-align:right}
+  .notes h1{font-size:20px;line-height:28px;font-weight:700;margin-bottom:6px}
+  .notes .sub{font-size:14px;line-height:21px;color:var(--g05);margin-bottom:18px}
+  .card{background:#fff;border-radius:12px;padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 3px rgba(26,30,37,.06)}
+  .card h2{font-size:14px;line-height:20px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .pill{font-size:11px;line-height:18px;font-weight:700;border-radius:9px;padding:0 8px}
+  .pill.ok{background:#E3F6EC;color:#13804B}.pill.no{background:#FDE7EA;color:#C4142B}
+  .card ul{list-style:none;font-size:13px;line-height:20px;color:var(--g05)}
+  .card li{position:relative;padding-right:14px;margin-bottom:4px}
+  .card li:before{content:"";position:absolute;right:2px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--g03)}
+  .try{font-size:12px;line-height:18px;color:var(--g04);margin-top:4px}
+
+  /* ===== Screen 360 x 800 ===== */
+  .screen{position:relative;width:360px;height:800px;background:#fff;overflow:hidden;border-radius:24px;box-shadow:0 10px 30px rgba(26,30,37,.15)}
+
+  .app-header{
+    position:absolute;top:0;left:0;right:0;height:60px;background:var(--app-yellow);z-index:3;
+    border-radius:0 0 15px 15px;display:flex;align-items:center;justify-content:center;
+  }
+  .app-header .h-title{font-size:16px;line-height:22px;font-weight:700;color:var(--g06);letter-spacing:-.16px}
+  .app-header .back{
+    position:absolute;right:15px;top:17px;width:26px;height:26px;border-radius:50%;
+    background:#fff;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .app-header .logo{position:absolute;left:17px;top:50%;margin-top:-9px;font-size:15px;line-height:18px;font-weight:800;letter-spacing:1.2px;direction:ltr}
+  .logo .buy{color:#fff}.logo .me{color:var(--g06)}
+
+  /* Viewport above the keyboard: content scrolls, CTA stays pinned */
+  .viewport{
+    position:absolute;top:60px;left:0;right:0;bottom:0;display:flex;flex-direction:column;
+    transition:bottom .25s ease;
+  }
+  .screen.kb-open .viewport{bottom:var(--kb-h)}
+  .scroll{flex:1 1 auto;overflow-y:auto;display:flex;flex-direction:column;padding:0 15px 20px}
+  .scroll::-webkit-scrollbar{width:0}
+  .cta-bar{flex:0 0 auto;padding:0 15px 15px;background:#fff}
+
+  .headline{margin-top:30px;font-size:18px;line-height:25px;font-weight:700;color:var(--g06);text-align:center}
+  .fields{margin-top:30px;display:flex;flex-direction:column;gap:30px}
+
+  /* Field with floating label + clear (matches 1594:2340) */
+  .field{
+    position:relative;width:330px;height:46px;border:1px solid var(--g03);border-radius:10px;background:#fff;
+  }
+  .field label{
+    position:absolute;right:10px;top:11px;font-size:14px;line-height:22px;color:var(--g04);
+    pointer-events:none;transition:top .15s ease,font-size .15s ease,line-height .15s ease;
+  }
+  .field input{
+    position:absolute;right:10px;left:46px;top:11px;height:22px;border:0;outline:0;background:transparent;
+    font-family:inherit;font-size:14px;line-height:22px;color:var(--g06);text-align:right;direction:rtl;
+    transition:top .15s ease;
+  }
+  .field.focus{border-color:var(--g07)}
+  .field.focus label,.field.filled label{top:5px;font-size:10px;line-height:14px}
+  .field.focus input,.field.filled input{top:18px}
+  .clear{
+    position:absolute;left:10px;top:9px;width:26px;height:26px;border-radius:50%;border:0;padding:0;
+    background:#F2F4F7;cursor:pointer;display:none;align-items:center;justify-content:center;
+  }
+  .field.focus.filled .clear{display:flex}
+
+  /* Consents */
+  .bottom{margin-top:auto;padding-top:24px;display:flex;flex-direction:column;gap:20px;transition:padding-top .25s ease}
+  .screen.kb-open .bottom{padding-top:12px}
+  .cb-row{display:flex;align-items:flex-start;gap:10px;width:330px}
+  .cb{
+    flex:0 0 20px;width:20px;height:20px;border:1px solid var(--g03);border-radius:5px;
+    background:#fff;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .cb svg{opacity:0;transition:opacity .15s}
+  .cb[aria-checked="true"]{border-color:var(--magenta)}
+  .cb[aria-checked="true"] svg{opacity:1}
+  .cb-body{width:300px;font-size:13px;line-height:20px;color:var(--g06);text-align:right}
+  .cb-body a{color:var(--g06);text-decoration:underline}
+
+  .clamp{overflow:hidden;transition:max-height .3s ease}
+  .clamp .full-text{display:none}
+  .clamp.open .full-text{display:block}
+  .clamp.open .short-text{display:none}
+  .more{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;font-size:13px;line-height:20px;color:var(--g06);text-decoration:underline}
+
+  .err{display:none;font-size:13px;line-height:20px;color:var(--error);text-align:right;margin-top:4px}
+  .is-invalid .err{display:block}
+  .is-invalid .field{border-color:var(--error)}
+  .cb-row.is-invalid .cb{border-color:var(--error)}
+
+  .big-btn{
+    width:330px;height:46px;border:0;border-radius:10px;background:var(--app-yellow);
+    font-family:inherit;font-size:16px;line-height:23px;font-weight:700;color:var(--g06);cursor:pointer;
+  }
+  .big-btn:active{background:var(--app-yellow-hover)}
+
+  /* ===== Terms toast (node 1588:5293) – centered on screen ===== */
+  .toast{
+    position:absolute;left:50%;top:50%;z-index:6;white-space:nowrap;
+    background:#F7F7F7;border:1px solid #3C7984;border-radius:2px;padding:6px 8px;
+    font-size:14px;line-height:17px;color:var(--g05);text-align:center;
+    opacity:0;visibility:hidden;transform:translate(-50%,-50%) scale(.96);
+    transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s;pointer-events:none;
+  }
+  .toast.show{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1);transition:opacity .2s ease,transform .2s ease}
+
+  /* ===== Simulated iOS keyboard ===== */
+  .kb{
+    position:absolute;left:0;right:0;bottom:0;height:var(--kb-h);z-index:4;direction:ltr;
+    background:#D1D4DB;transform:translateY(100%);transition:transform .25s ease;
+    padding:8px 3px 0;user-select:none;-webkit-user-select:none;
+  }
+  .screen.kb-open .kb{transform:translateY(0)}
+  .kb-row{display:flex;justify-content:center;gap:6px;margin-bottom:11px}
+  .key{
+    height:41px;flex:0 0 31px;border-radius:5px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.3);
+    font-family:-apple-system,'SF Pro Text',Arial,sans-serif;font-size:22px;line-height:41px;text-align:center;color:#000;cursor:pointer;
+  }
+  .key:active{background:#E1E4EA}
+  .key.mod{background:#AEB3BE;font-size:15px;flex:0 0 42px}
+  .key.wide{flex:0 0 87px}
+  .key.space{flex:1 1 auto;font-size:15px}
+  .kb-row.r2{padding:0 15px}
+  .kb-row.r4 .key{font-size:15px}
+  .home-ind{position:absolute;bottom:8px;left:50%;margin-left:-64px;width:128px;height:5px;border-radius:3px;background:#000}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Phone -->
+  <div class="screen" id="screen">
+    <div class="app-header">
+      <button type="button" class="back" aria-label="חזרה">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M9 3l5 5-5 5" stroke="#323A48" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="h-title">כניסה ל-BUYME</span>
+      <span class="logo" aria-label="BUYME"><span class="buy">BUY</span><span class="me">ME</span></span>
+    </div>
+
+    <div class="viewport">
+      <div class="scroll" id="scroll">
+        <div class="headline">רק עוד כמה פרטים וסיימנו</div>
+
+        <div class="fields">
+          <div class="f-wrap js-name">
+            <div class="field">
+              <label for="f-name">שם מלא</label>
+              <input id="f-name" type="text" autocomplete="off">
+              <button type="button" class="clear" aria-label="ניקוי" tabindex="-1">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="#4F5869" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <div class="err">ערך זה דרוש</div>
+          </div>
+          <div class="f-wrap js-phone">
+            <div class="field">
+              <label for="f-phone">טלפון נייד</label>
+              <input id="f-phone" type="tel" autocomplete="off">
+              <button type="button" class="clear" aria-label="ניקוי" tabindex="-1">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="#4F5869" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <div class="err">ערך זה דרוש</div>
+          </div>
+        </div>
+
+        <div class="bottom">
+          <div class="cb-row">
+            <button type="button" class="cb" role="checkbox" aria-checked="false" aria-label="הסכמה לדיוור שיווקי">
+              <svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.4l2.3 2.3L8 1" stroke="#DF0F65" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="cb-body">
+              <div class="clamp">
+                <div class="short-text">הנני מסכימ/ה כי המידע אודותיי ישמש את ביי מי טכנולוגיות בע"מ ואת <a href="#">בעלת השליטה ו/או חברות הקבוצה</a> ומי מטעמן מעת לעת, לצורך שיווק ודיוור ישיר, מוצ...</div>
+                <div class="full-text">הנני מסכימ/ה כי המידע אודותיי ישמש את ביי מי טכנולוגיות בע"מ ואת <a href="#">בעלת השליטה ו/או חברות הקבוצה</a> ומי מטעמן מעת לעת, לצורך שיווק ודיוור ישיר, למוצרים ושירותים ביטוחים ופיננסים, ואחרים, באמצעות מערכת חיוג אוטומטית, דואר אלקטרוני, whatsapp, מסר קצר וכל אמצעי תקשורת אחר. ידוע לי שאוכל לפנות לחברה בכל עת לבקש הסרה מרשימת התפוצה על ידי פניה ל- <a href="#">news@buyme.co.il</a>, או בכל אמצעי אחר העומדת ברשותי, למידע נוסף - <a href="#">מדיניות פרטיות</a></div>
+              </div>
+              <button type="button" class="more js-more" aria-expanded="false">הצג עוד</button>
+            </div>
+          </div>
+
+          <div class="cb-row js-terms">
+            <button type="button" class="cb" role="checkbox" aria-checked="false" aria-label="אישור תנאי שימוש ומדיניות פרטיות">
+              <svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.4l2.3 2.3L8 1" stroke="#DF0F65" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="cb-body">
+              מאשר/ת את <a href="#">תנאי השימוש</a>, <a href="#">מדיניות הפרטיות</a> ו<a href="#">שמירת מידע במאגרי הקבוצה</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-bar"><button type="button" class="big-btn js-submit">הרשמה</button></div>
+    </div>
+
+    <!-- Terms toast -->
+    <div class="toast" id="toast" role="alert" aria-live="assertive">יש לאשר את תנאי השימוש, מדיניות הפרטיות<br>ושמירת המידע</div>
+
+    <!-- Keyboard -->
+    <div class="kb" id="kb" aria-hidden="true">
+      <div class="kb-row"><span class="key">q</span><span class="key">w</span><span class="key">e</span><span class="key">r</span><span class="key">t</span><span class="key">y</span><span class="key">u</span><span class="key">i</span><span class="key">o</span><span class="key">p</span></div>
+      <div class="kb-row r2"><span class="key">a</span><span class="key">s</span><span class="key">d</span><span class="key">f</span><span class="key">g</span><span class="key">h</span><span class="key">j</span><span class="key">k</span><span class="key">l</span></div>
+      <div class="kb-row"><span class="key mod" data-k="shift">&#8679;</span><span class="key">z</span><span class="key">x</span><span class="key">c</span><span class="key">v</span><span class="key">b</span><span class="key">n</span><span class="key">m</span><span class="key mod" data-k="back">&#9003;</span></div>
+      <div class="kb-row r4"><span class="key mod wide" data-k="123">123</span><span class="key space" data-k="space">space</span><span class="key mod wide" data-k="return">return</span></div>
+      <span class="home-ind"></span>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="notes">
+    <h1>התנהגות המסך עם המקלדת</h1>
+    <p class="sub">כך המסך מתנהג כשהמשתמש מקליד. אפשר לנסות את הכל בטלפון שמימין.</p>
+
+    <div class="card">
+      <h2><span class="pill ok">1</span>לחיצה על שדה</h2>
+      <ul>
+        <li>המקלדת עולה מלמטה.</li>
+        <li>הכפתור "הרשמה" נצמד מעל המקלדת.</li>
+        <li>שני הצ'קבוקסים עולים יחד עם הכפתור. הראשון מוצג מקוצר עם "הצג עוד".</li>
+        <li>השדה הפעיל מקבל מסגרת כהה, הכותרת עולה למעלה ומופיע X לניקוי.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2><span class="pill ok">2</span>לחיצה על "הצג עוד"</h2>
+      <ul>
+        <li>המקלדת נסגרת.</li>
+        <li>הכל יורד למטה למצב ההתחלתי.</li>
+        <li>הטקסט של הצ'קבוקס הראשון נפתח במלואו באנימציה, ו"הצג פחות" מחזיר אותו לקיצור.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2><span class="pill ok">3</span>לחיצה על "הרשמה" בלי למלא</h2>
+      <ul>
+        <li>שדות ריקים מקבלים מסגרת אדומה ו"ערך זה דרוש".</li>
+        <li>אם תנאי השימוש לא סומנו, הריבוע נצבע באדום ובמרכז המסך קופצת הודעה: "יש לאשר את תנאי השימוש, מדיניות הפרטיות ושמירת המידע". היא נעלמת אחרי 3 שניות או ברגע שמסמנים.</li>
+        <li>כל שגיאה נעלמת ברגע שמתקנים אותה.</li>
+      </ul>
+      <p class="try">צ'קבוקס לא מסומן: מסגרת #BDC4D1. מסומן: מסגרת וסימון במג'נטה #DF0F65.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var screen = document.getElementById('screen');
+  var kb = document.getElementById('kb');
+  var shift = false, hideTimer = null;
+
+  function closest(el, cls){
+    while (el && el !== document){ if (typeof el.className === 'string' && (' '+el.className+' ').indexOf(' '+cls+' ') > -1) return el; el = el.parentNode; }
+    return null;
+  }
+  function hasClass(el, c){ return (' '+el.className+' ').indexOf(' '+c+' ') > -1; }
+  function addClass(el, c){ if (!hasClass(el, c)) el.className += ' ' + c; }
+  function removeClass(el, c){ el.className = (' '+el.className+' ').replace(' '+c+' ', ' ').replace(/^\s+|\s+$/g, ''); }
+  function setInvalid(el, bad){ if (bad) addClass(el, 'is-invalid'); else removeClass(el, 'is-invalid'); }
+  function syncFilled(input){
+    var f = closest(input, 'field');
+    if (input.value.length) addClass(f, 'filled'); else removeClass(f, 'filled');
+  }
+
+  /* ---- keyboard open / close ---- */
+  function openKb(input){
+    clearTimeout(hideTimer);
+    addClass(screen, 'kb-open');
+    addClass(closest(input, 'field'), 'focus');
+    // keep the focused field in view once the viewport has shrunk
+    setTimeout(function(){
+      var sc = document.getElementById('scroll');
+      var f = closest(input, 'f-wrap');
+      if (f.offsetTop + f.offsetHeight > sc.scrollTop + sc.clientHeight || f.offsetTop < sc.scrollTop) sc.scrollTop = f.offsetTop - 20;
+    }, 260);
+  }
+  document.addEventListener('focusin', function(e){
+    if (e.target.tagName === 'INPUT') openKb(e.target);
+  });
+  document.addEventListener('focusout', function(e){
+    if (e.target.tagName !== 'INPUT') return;
+    removeClass(closest(e.target, 'field'), 'focus');
+    hideTimer = setTimeout(function(){
+      var a = document.activeElement;
+      if (!a || a.tagName !== 'INPUT') removeClass(screen, 'kb-open');
+    }, 10);
+  });
+  // Press handler (mousedown / touchstart).
+  // "הצג עוד" and the checkboxes act on PRESS, not on click: closing the keyboard
+  // moves them down ~280px, so a click (down + up on the same spot) would miss them.
+  var lastPress = 0;
+  function onPress(e){
+    var t = e.target;
+    if (closest(t, 'kb') || closest(t, 'clear')) { e.preventDefault(); return; }   // keep focus in the field
+    var now = new Date().getTime();
+    if (e.type === 'touchstart') lastPress = now;
+    else if (now - lastPress < 700) return;                                        // mousedown emulated after a touch
+    var target = closest(t, 'js-more') || closest(t, 'cb') || closest(t, 'js-submit');
+    if (target){
+      e.preventDefault();
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
+      if (hasClass(target, 'js-more')) toggleMore(target);
+      else if (hasClass(target, 'js-submit')) validate();
+      else toggleBox(target);
+      return;
+    }
+    if (t.tagName !== 'INPUT' && document.activeElement && document.activeElement.tagName === 'INPUT') {
+      document.activeElement.blur();      // tapping empty space dismisses the keyboard
+    }
+  }
+  screen.addEventListener('mousedown', onPress);
+  screen.addEventListener('touchstart', onPress);
+
+  /* ---- typing on the simulated keyboard ---- */
+  kb.addEventListener('click', function(e){
+    var key = closest(e.target, 'key'); if (!key) return;
+    var input = document.activeElement; if (!input || input.tagName !== 'INPUT') return;
+    var k = key.getAttribute('data-k');
+    if (k === 'back') input.value = input.value.slice(0, -1);
+    else if (k === 'space') input.value += ' ';
+    else if (k === 'shift') { shift = !shift; return; }
+    else if (k === 'return') { input.blur(); return; }
+    else if (k === '123') { return; }
+    else { input.value += shift ? key.innerHTML.toUpperCase() : key.innerHTML; shift = false; }
+    onInput(input);
+  });
+
+  function onInput(input){
+    syncFilled(input);
+    if (input.value.replace(/\s/g, '')) setInvalid(closest(input, 'f-wrap'), false);
+  }
+  document.addEventListener('input', function(e){ if (e.target.tagName === 'INPUT') onInput(e.target); });
+
+  /* ---- show more animation ---- */
+  function animateClamp(el, open){
+    if (el._t) clearTimeout(el._t);
+    if (open){
+      el.setAttribute('data-h0', el.offsetHeight);
+      el.style.maxHeight = el.offsetHeight + 'px';
+      addClass(el, 'open');
+      var full = el.scrollHeight;
+      el.offsetHeight;
+      el.style.maxHeight = full + 'px';
+      el._t = setTimeout(function(){ el.style.maxHeight = 'none'; }, 320);
+    } else {
+      el.style.maxHeight = el.scrollHeight + 'px';
+      el.offsetHeight;
+      el.style.maxHeight = el.getAttribute('data-h0') + 'px';
+      el._t = setTimeout(function(){ removeClass(el, 'open'); el.style.maxHeight = ''; }, 320);
+    }
+  }
+
+  function toggleBox(box){
+    var on = box.getAttribute('aria-checked') !== 'true';
+    box.setAttribute('aria-checked', on ? 'true' : 'false');
+    var row = closest(box, 'js-terms');
+    if (row && on) { setInvalid(row, false); hideToast(); }
+  }
+  function toggleMore(more){
+    var clamp = more.previousSibling;
+    while (clamp && clamp.nodeType !== 1) clamp = clamp.previousSibling;
+    var open = more.getAttribute('aria-expanded') !== 'true';
+    animateClamp(clamp, open);
+    more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    more.innerHTML = open ? 'הצג פחות' : 'הצג עוד';
+  }
+  // keyboard users (Enter / Space on the focused control)
+  document.addEventListener('keydown', function(e){
+    if (e.keyCode !== 13 && e.keyCode !== 32) return;
+    var t = document.activeElement;
+    if (hasClass(t, 'js-more')) { e.preventDefault(); toggleMore(t); }
+    else if (hasClass(t, 'cb')) { e.preventDefault(); toggleBox(t); }
+    else if (hasClass(t, 'js-submit')) { e.preventDefault(); validate(); }
+  });
+
+  function validate(){
+    var name = document.querySelector('.js-name'), phone = document.querySelector('.js-phone'), terms = document.querySelector('.js-terms');
+    setInvalid(name,  !name.querySelector('input').value.replace(/\s/g, ''));
+    setInvalid(phone, !phone.querySelector('input').value.replace(/\s/g, ''));
+    var termsMissing = terms.querySelector('.cb').getAttribute('aria-checked') !== 'true';
+    setInvalid(terms, termsMissing);
+    if (termsMissing) showToast(); else hideToast();
+  }
+
+  /* ---- centered toast: shows for 3s, hides early once terms are checked ---- */
+  var toast = document.getElementById('toast'), toastTimer = null;
+  // vertical centre of the gap between the fields (incl. their error lines) and the consent text
+  function placeToast(){
+    var sr = screen.getBoundingClientRect();
+    var fieldsBottom = document.querySelector('.fields').getBoundingClientRect().bottom;
+    var textTop = document.querySelector('.bottom .cb-row').getBoundingClientRect().top;
+    toast.style.top = ((fieldsBottom + textTop) / 2 - sr.top) + 'px';
+  }
+  function showToast(){
+    clearTimeout(toastTimer);
+    placeToast();
+    removeClass(toast, 'show'); toast.offsetHeight;   // restart animation on repeated taps
+    addClass(toast, 'show');
+    toastTimer = setTimeout(hideToast, 3000);
+  }
+  function hideToast(){ clearTimeout(toastTimer); removeClass(toast, 'show'); }
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (t.tagName === 'A') { e.preventDefault(); return; }
+
+    var clr = closest(t, 'clear');
+    if (clr){ var inp = closest(clr, 'field').querySelector('input'); inp.value = ''; syncFilled(inp); inp.focus(); return; }
+
+    if (closest(t, 'cb') || closest(t, 'js-more') || closest(t, 'js-submit')) return;   // handled on press
+  });
+})();
+</script>
+</body>
+</html>
