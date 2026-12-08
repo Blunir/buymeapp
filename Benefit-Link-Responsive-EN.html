@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benefit Link · Responsive Tester</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceef3;--panel:#fff;--ink:#262b36;--sub:#79849a;--line:#e1e4ea;--mag:#df0f65;--yel:#ffa126}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Open Sans',Arial,sans-serif}
+button,input{font:inherit}
+.top{position:relative;z-index:10;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(26,30,37,.06)}
+.wrap{max-width:1400px;margin:0 auto;padding:14px 20px}
+h1{font-size:18px;margin:0 0 12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h1 small{font-size:13px;font-weight:400;color:var(--sub)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1 1 560px}
+.mode{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left;min-height:58px;transition:border-color .15s,background .15s}
+.mode b{display:block;font-size:15px}
+.mode span{font-size:12px;color:var(--sub);white-space:nowrap}
+.mode .dots{float:right;display:flex;gap:3px;margin-top:4px}
+.mode .dots i{width:9px;height:12px;border-radius:2px;background:#cfd5df}
+.mode.on{border-color:var(--mag);background:#fff1f6}
+.mode.on .dots i{background:var(--mag)}
+.mode:focus-visible,.btn:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+.lock{display:flex;gap:8px;align-items:center;font-size:13px;white-space:nowrap;cursor:pointer}
+.lock input{width:18px;height:18px;accent-color:var(--mag)}
+.sl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px}
+.sl label{font-weight:700;white-space:nowrap}
+.sl input[type=range]{width:100%;accent-color:var(--mag);height:28px}
+.num{display:flex;align-items:center;gap:4px}
+.num input{width:76px;height:34px;border:1px solid #bdc4d1;border-radius:6px;text-align:center;font-weight:700;font-size:15px}
+.btn{height:34px;min-width:34px;border:1px solid #bdc4d1;background:#fff;border-radius:6px;cursor:pointer;font-weight:700}
+.sl.small label{font-weight:600;font-size:13px}
+.sl.small input[type=range]{accent-color:var(--yel)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.st{background:#f6f7fa;border-radius:8px;padding:7px 10px}
+.st span{display:block;font-size:12px;color:var(--sub)}
+.st b{font-size:17px;white-space:nowrap;direction:ltr;display:inline-block}
+.st.hi{background:#fff1f6}.st.hi b{color:var(--mag)}
+.opts{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13px;align-items:center}
+.opts select{height:34px;border:1px solid #bdc4d1;border-radius:6px;padding:0 8px;font-weight:600;background:#fff}
+.note{display:none;margin-top:10px;background:#fff6e8;border:1px solid #ffd59a;border-radius:8px;padding:8px 12px;font-size:13px}
+.note.show{display:block}
+@media (min-height:1000px){.top{position:sticky;top:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <h1>Benefit Link · Card Responsiveness <small>Drag the slider or the handles on the frame edges · Desktop 1198px · Base card 277.5×234</small></h1>
+  <div class="row">
+    <div class="modes" id="modes"></div>
+    <label class="lock"><input type="checkbox" id="lock"> Lock the selected number of cards</label>
+  </div>
+  <div class="sl">
+    <label for="w">Screen width</label>
+    <input type="range" id="w" min="320" max="1920" step="1" value="1920" dir="ltr">
+    <div class="num"><button class="btn" id="minus" aria-label="Decrease by 10">−</button><input id="wn" type="number" min="320" max="1920" value="1920" dir="ltr"><button class="btn" id="plus" aria-label="Increase by 10">+</button></div>
+  </div>
+  <div class="sl small">
+    <label for="mc">Minimum card width (sets when cards wrap)</label>
+    <input type="range" id="mc" min="180" max="320" step="1" value="250" dir="ltr">
+    <div class="num"><input id="mcn" type="number" min="180" max="320" value="250" dir="ltr"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="opts">
+    <label class="lock">Card interaction <select id="inter"><option value="auto">Auto: mouse at 1200px+, touch below</option><option value="hover">Mouse: closed, opens on hover</option><option value="touch">Touch: always open</option></select></label>
+    <label class="lock"><input type="checkbox" id="fit" checked> Fit preview to window width</label>
+  </div>
+  <div class="note" id="imgNote">Some images failed to load. Image links come directly from Figma and are valid for about 7 days, or the current viewer blocks external images. Open the file in a regular browser.</div>
+</div></div>
+
+<style>
+.stage{padding:24px 20px 60px;overflow-x:auto}
+.ruler{position:relative;margin:0 auto 8px;height:22px;font-size:12px;color:var(--sub);direction:ltr}
+.ruler::before{content:"";position:absolute;inset:10px 0 auto;border-top:1px solid #aab2c2}
+.ruler b{position:absolute;left:50%;transform:translateX(-50%);top:0;background:var(--bg);padding:0 8px;color:var(--ink)}
+.frame{position:relative;margin:0 auto;background:#fff;box-shadow:0 0 0 1px #cfd5df,0 18px 50px rgba(26,30,37,.18);border-radius:6px;overflow:visible}
+.clip{overflow:hidden;border-radius:6px;position:relative}
+.clip iframe{border:0;display:block;transform-origin:0 0;background:#f3b6cb}
+.h{position:absolute;top:0;bottom:0;width:18px;cursor:ew-resize;display:flex;align-items:flex-start;justify-content:center;touch-action:none}
+.h::after{content:"";position:sticky;top:45vh;margin-top:40vh;width:6px;height:64px;border-radius:4px;background:#8a94a8}
+.h:hover::after,.h.drag::after{background:var(--mag)}
+.h.l{left:-22px}.h.r{right:-22px}
+.bp{max-width:1000px;margin:30px auto 0;background:#fff;border-radius:10px;padding:16px 18px}
+.bp h2{font-size:16px;margin:0 0 4px}
+.bp p{margin:0 0 12px;color:var(--sub);font-size:13px}
+.bp table{width:100%;border-collapse:collapse;font-size:13px}
+.bp th,.bp td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+.bp td.n{direction:ltr;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bp tr.cur td{background:#fff1f6;font-weight:700}
+.bp tr[data-go]{cursor:pointer}
+.bp tr[data-go]:hover td{background:#f6f7fa}
+</style>
+<div class="stage" id="stage">
+  <div class="ruler" id="ruler"><b id="rl">1920px</b></div>
+  <div class="frame" id="frame">
+    <div class="h l" id="hl" title="Drag to resize"></div>
+    <div class="clip" id="clip"><iframe id="pv" title="Benefit Link preview" scrolling="no"></iframe></div>
+    <div class="h r" id="hr" title="Drag to resize"></div>
+  </div>
+  <div class="bp">
+    <h2>Breakpoints for the current setting</h2>
+    <p>Based on a minimum card width of <b id="bpMin">250</b>px, a 20px gap (29.33px when content is 1100px+), and side padding of 14px on mobile / 24px on tablet. Click a row to jump to that range.</p>
+    <table><thead><tr><th>Layout</th><th>Screen width range</th><th>Card width</th><th>vs. 277.5</th></tr></thead><tbody id="bpt"></tbody></table>
+  </div>
+</div>
+
+<!-- ===================== העמוד עצמו (נטען בתוך ה-iframe) ===================== -->
+<template id="page">
+<style>
+:root{--pink:#f3b6cb;--coal:#323a48;--chulk:#4f5869;--emph:#79849a;--subtle:#bdc4d1;--acc:#e1e4ea;--yel:#ffa126;--mag:#df0f65;--shd:#262b36;--pad:24px;--cols:4;--cg:29.333px;--rg:30px;--ar:1.5948}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--pink);font-family:'Open Sans',Arial,sans-serif;color:var(--coal);direction:rtl;overflow-x:hidden;position:relative}
+img{display:block}
+.bg{position:absolute;top:0;left:0;right:0;height:900px;background:url(https://www.figma.com/api/mcp/asset/32db6986-2983-4b82-8d4e-ab68dafd71f2.png) center top/1920px 900px no-repeat;pointer-events:none}
+main{position:relative;max-width:calc(1198px + var(--pad)*2);margin:0 auto;padding:50px var(--pad) 0}
+.hd{display:flex;flex-direction:column;align-items:center;text-align:center}
+.lg{--ls:1;width:calc(350px*var(--ls));height:calc(90px*var(--ls));border-radius:10.5px;overflow:hidden;position:relative}
+.lg img{position:absolute;left:50%;transform:translateX(-50%);top:calc(-27.34px*var(--ls));width:calc(368px*var(--ls));height:calc(145.1px*var(--ls));object-fit:cover}
+.hd h1{margin:30px 0 0;font-size:24px;line-height:33px;letter-spacing:-.48px;font-weight:700;color:var(--coal)}
+.hd p{margin:20px 0 0;font-size:16px;line-height:23px}
+/* search */
+.sb{margin-top:30px;background:#fff;border-radius:6px;min-height:80px;padding:20px;display:flex;gap:20px;align-items:center;justify-content:center}
+.fld{position:relative;flex:0 1 364px;height:40px;border:1px solid var(--subtle);border-radius:6px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;background:#fff;font-size:14px;line-height:21px;color:var(--emph)}
+.fld img{width:24px;height:24px;flex:none}
+.fld span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fld .ts{display:none}
+.fld.rg{color:var(--chulk)}
+.fld .lb{position:absolute;top:-11px;right:8px;background:#fff;padding:0 4px;font-size:13px;line-height:20px;color:var(--emph)}
+.sw{display:flex;gap:10px;align-items:center;cursor:pointer;user-select:none;flex:none}
+.sw .tr{width:37px;height:20px;border-radius:99px;background:var(--mag);padding:3px;display:flex;justify-content:flex-end;transition:background .15s}
+.sw .tr i{width:14px;height:14px;border-radius:50%;background:#fff}
+.sw.off .tr{background:var(--subtle);justify-content:flex-start}
+.sw span{font-size:16px;line-height:21px;color:var(--shd);white-space:nowrap}
+.rs{font-size:16px;line-height:25px;color:var(--emph);text-decoration:underline;letter-spacing:-.32px;white-space:nowrap;flex:none;cursor:pointer;padding-right:10px}
+.r1,.r2{display:contents}
+/* categories */
+.ct{margin-top:30px;background:#fff;border-radius:6px;padding:20px}
+.cats{display:flex;justify-content:space-between;gap:20px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;width:97px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer}
+.cat img{width:90px;height:90px;border-radius:50%;transition:transform .15s}
+.cat:hover img{transform:scale(1.05)}
+.cat span{font-size:14px;line-height:16px;white-space:nowrap;color:var(--coal)}
+/* cards */
+.grid{margin-top:30px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--cg);row-gap:var(--rg);align-items:stretch}
+.cd{position:relative;background:#fff;border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:box-shadow .2s}
+.bd{background:#fff;display:flex;flex-direction:column;flex:1}
+.ph{position:relative;aspect-ratio:var(--ar);overflow:hidden;border-radius:10px;background:#d9dde5}
+.ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bl{position:absolute;left:10px;top:10px;width:60px;height:60px;background:#fff;border-radius:6px;padding:4.5px;box-shadow:0 0 6px rgba(26,30,37,.04),3px 5px 10px rgba(26,30,37,.3)}
+.bl img{width:51px;height:51px;object-fit:cover}
+.pr{position:absolute;right:10px;top:10px;height:26px;padding:0 10px;display:flex;gap:2px;align-items:center;direction:ltr;background:#fff;border:1px solid var(--acc);border-radius:36px;font-size:13px;box-shadow:0 0 6px rgba(26,30,37,.13),0 2px 8px 2px rgba(26,30,37,.15);white-space:nowrap}
+.pr b{color:var(--coal)}.pr s{color:var(--emph)}
+.on{position:absolute;right:10px;bottom:10px;height:22px;padding:0 10px;display:flex;align-items:center;background:var(--mag);color:#fff;font-size:12px;font-weight:700;border-radius:60px;box-shadow:1px 2px 10px 1px rgba(0,0,0,.25);white-space:nowrap}
+.tx{padding:10px;font-size:13px;line-height:20px;color:var(--chulk);text-align:right}
+.tx div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t1{font-weight:700}
+.ft .dv{margin:10px 10px 0;border-top:1px dashed var(--subtle)}
+.ft .cta{margin:10px;height:35px;border-radius:6px;background:var(--yel);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.ft .wh{display:flex;gap:2px;align-items:center;justify-content:center;margin:10px 0;color:var(--yel);font-size:13px;font-weight:700}
+.ft .wh img{width:16px;height:16px}
+/* מגע (טאבלט/מובייל): כרטיסיה פתוחה תמיד */
+.touch .tx{padding-bottom:0}
+.touch .t1{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.touch .amt{font-weight:700}
+.touch .ft{margin-top:auto}
+/* עכבר (דסקטופ): כרטיסיה סגורה, נפתחת ב-hover */
+.hov .cd{padding-bottom:60px}
+.hov .bd{position:absolute;left:0;right:0;bottom:0}
+.hov{--ez:cubic-bezier(.22,.61,.36,1);--dur:.38s}
+.hov .cd{transition:box-shadow var(--dur) var(--ez)}
+.hov .t1{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;max-height:20px;transition:max-height var(--dur) var(--ez)}
+.hov .ft{max-height:0;opacity:0;overflow:hidden;transition:max-height var(--dur) var(--ez),opacity calc(var(--dur)*.8) var(--ez)}
+.hov .ft .dv{margin-top:0}
+.hov .cd:hover{box-shadow:0 8px 22px rgba(26,30,37,.18)}
+.hov .cd:hover .t1{-webkit-line-clamp:2;max-height:40px}
+.hov .cd:hover .ft{max-height:56px;opacity:1}
+@media (prefers-reduced-motion:reduce){.hov .cd,.hov .t1,.hov .ft{transition:none}}
+.hov .cta{width:120px}
+.hov .wh{display:none}
+/* footer */
+footer{margin-top:98px;background:#fff;position:relative}
+.fi{max-width:1198px;margin:0 auto;min-height:100px;padding:12px var(--pad);display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:13px;line-height:20px;color:var(--coal)}
+.fc{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fc .ln{display:flex;gap:20px;flex-wrap:wrap}
+.fc .ln span{display:flex;gap:6px;align-items:center}
+.fc img{width:20px;height:20px}
+.fs{display:flex;flex-direction:column;align-items:center;gap:10px}
+.fs .ic{display:flex;gap:20px}
+.fs .ic img{width:30px;height:30px}
+.fs u{text-decoration:underline}
+.fl{display:flex;align-items:center;gap:30px;color:var(--emph);font-size:14px}
+.fl img{width:54px;height:54px;padding:8px 3px}
+
+/* ---------- טאבלט ---------- */
+@media (max-width:1099px){
+  .sb{flex-wrap:wrap}
+}
+@media (max-width:899px){
+  .sb{flex-direction:column;align-items:stretch;gap:20px}
+  .r1,.r2{display:flex;gap:14px;align-items:center}
+  .r1 .fld.se{flex:1.6 1 0}.r1 .fld.rg{flex:1 1 0}
+  .r2{justify-content:space-between}
+  .fld .lb{display:none}
+  .fi{flex-wrap:wrap;justify-content:center;text-align:center}
+}
+/* ---------- מובייל ---------- */
+@media (max-width:599px){
+  :root{--pad:14px}
+  .bg{height:auto;aspect-ratio:360/195;background-image:url(https://www.figma.com/api/mcp/asset/162d04dd-7d24-45be-8f5a-b0c86075a1f7/9ba94.png);background-size:100% auto}
+  main{padding-top:20px}
+  .lg{--ls:.63}
+  .hd h1{margin-top:20px;font-size:18px;line-height:25px;letter-spacing:0}
+  .hd p{margin-top:10px;max-width:300px}
+  .box{margin-top:20px;background:#fff;border-radius:10px;overflow:hidden}
+  .sb{margin:0;border-radius:0;padding:20px;min-height:0}
+  .fld{height:35px;font-size:14px}
+  .r1 .fld.se{flex:0 0 180px}
+  .fld .tl{display:none}.fld .ts{display:inline}
+  .ct{margin:0;border-radius:0;padding:20px;border-top:1px solid var(--acc)}
+  .cats{justify-content:flex-start;gap:13px}
+  .cat{width:46px}
+  .cat img{width:46px;height:46px}
+  .cat span{font-size:12px;line-height:14px;white-space:normal;text-align:center;width:54px}
+  .grid{margin-top:20px}
+  footer{margin-top:40px}
+  .fi{flex-direction:column;gap:16px;padding:20px var(--pad)}
+  .fc{align-items:center}
+  .fl{gap:14px}
+}
+</style>
+
+<div class="bg"></div>
+<main>
+  <header class="hd">
+    <div class="lg"><img src="https://www.figma.com/api/mcp/asset/30f4178e-a551-49b6-b299-c490015e04f3/87f9b.png" alt="Playtika"></div>
+    <h1>נרי, שתהיה שנה טובה ומתוקה מהצוות</h1>
+    <p>אנו מזמינים אותך לבחור את המתנה המועדפת מתוך המגוון הבא:</p>
+  </header>
+  <div class="box">
+    <div class="sb">
+      <div class="r1">
+        <div class="fld se"><span class="tl">חיפוש מתנה או בית עסק</span><span class="ts">חיפוש</span><img src="https://www.figma.com/api/mcp/asset/855fa70b-65da-47e2-a9c9-6e263ffaa6c5/8fb67.svg" alt=""></div>
+        <div class="fld rg"><span class="lb">אזור</span><span>הכל</span><img src="https://www.figma.com/api/mcp/asset/855fa70b-65da-47e2-a9c9-6e263ffaa6c5/8de37.svg" alt=""></div>
+      </div>
+      <div class="r2">
+        <div class="sw" id="sw" role="switch" aria-checked="true" tabindex="0"><span class="tr"><i></i></span><span>מימוש אונליין</span></div>
+        <span class="rs">אפס הכל</span>
+      </div>
+    </div>
+    <div class="ct"><div class="cats" id="cats"></div></div>
+  </div>
+  <section class="grid" id="grid"></section>
+</main>
+<footer>
+  <div class="fi">
+    <div class="fc">
+      <div class="ln">
+        <span><img src="https://www.figma.com/api/mcp/asset/d3588836-2361-4f7f-83b7-e95fcc9d1606/da9f8.svg" alt="">Support@buyme.co.il</span>
+        <span><img src="https://www.figma.com/api/mcp/asset/d3588836-2361-4f7f-83b7-e95fcc9d1606/8a2ba.svg" alt="">03-3737117</span>
+      </div>
+      <div>מענה: א’-ה’ 9:00-18:00, ו’ וערבי חג 9:00-13:00</div>
+    </div>
+    <div class="fs">
+      <div class="ic">
+        <img src="https://www.figma.com/api/mcp/asset/d3588836-2361-4f7f-83b7-e95fcc9d1606/4571d.svg" alt="עזרה">
+        <img src="https://www.figma.com/api/mcp/asset/d3588836-2361-4f7f-83b7-e95fcc9d1606/d2dd7.svg" alt="פייסבוק">
+        <img src="https://www.figma.com/api/mcp/asset/d3588836-2361-4f7f-83b7-e95fcc9d1606/c33a4.svg" alt="אינסטגרם">
+      </div>
+      <div><u>אודות</u> BUYME</div>
+    </div>
+    <div class="fl"><span>© BUYME 2026</span><img src="https://www.figma.com/api/mcp/asset/d3588836-2361-4f7f-83b7-e95fcc9d1606/5c722.svg" alt="BUYME"></div>
+  </div>
+</footer>
+
+<script>
+{
+const A='https://www.figma.com/api/mcp/asset/';
+const P5=A+'bfc5ca28-f415-40ca-9a02-dd3de151ba23/';
+const FWD=A+'162d04dd-7d24-45be-8f5a-b0c86075a1f7/abe22.svg';
+const cats=[['בתי קפה','04c58b22-eb8d-4f6d-86e3-84bf44ad307f'],['יקבים ומבשלות','ec5def7e-a32e-4fe4-b977-f10293a7a4db'],['מלונות ונופש','6f96b8b3-f7e3-4a9f-b947-9a002736bf2b'],['מסעדות וקולינריה','2669dccf-ecf0-4ab4-9de1-dfde7e0fb1c4'],['מסעדות כשרות','2b2fecd4-7e75-4fa9-b307-bed4543eae74'],['מתנות הבית שלנו','d8633e78-bbce-496d-b5dd-bffed0cd5ffa'],['סדנאות והעשרה','6c1ab64e-dd13-4d9e-8bd6-8752c48b9c77'],['ספא וימי כיף','f1aa8fb9-a9f8-464b-9186-0056e50686be'],['תרבות ופנאי','2737b8be-d3f3-4ca4-8896-1f00ae30cfbf']];
+// סדר RTL: הכרטיסיה הראשונה מימין
+const cards=[
+ {b:'BUYME ALL',s:'-',d:'מגוון אדיר במתנה אחת',l2:'₪150 למימוש במגוון מתנות וחוויות',img:A+'539b6ff0-cb90-4989-bc47-217a7fd947a7/41420.png',multi:1},
+ {b:'BUYME FOODY',s:'-',d:'מתנות קולנריות שוות',l2:'₪150 למימוש במגוון חוויות קולנריות',img:A+'7f4a92cf-79e6-4ca7-9e71-9432c20eeed7/0e6ba.png',multi:1},
+ {b:'BUYME CHEF',s:'-',d:'מגוון מסעדות שף',l2:'₪150 למימוש במגוון מסעדות שף',img:A+'6cf4ad57-1f9d-4b7e-b7e2-c60d14e888b7/e0287.png',multi:1},
+ {b:'חשמל נטו',s:'|',d:'רשת למוצרי חשמל ומוצרים לבית',l2:'₪150 למימוש בחשמל נטו',img:A+'51ee4beb-a81f-4282-8308-2588407dba7e/3b037.png',logo:A+'51ee4beb-a81f-4282-8308-2588407dba7e/2cc21.png'},
+ {b:'Picabook',s:'|',d:'אלבומים דיגיטליים',l2:'אלבום ריבועי באיכות',img:P5+'13bbe.png',logo:P5+'94f82.png',online:1},
+ {b:'גלדרית גולדה - Golda',s:'|',d:'רשת גלדריות',l2:'מארז חצי קילו בגולדה',img:P5+'36296.png',logo:P5+'87c6c.png'},
+ {b:'קפה גרג',s:'|',d:'רשת בתי קפה',l2:'בוקר זוגי ובגדול ברשת גרג',img:P5+'608d2.png',logo:P5+'b2820.png'},
+ {b:'קבוצת גולף - Golf',s:'|',d:'קבוצת מותגי אופנה ובית',l2:'₪150 למימוש בקבוצת גולף GOLF',img:P5+'27808.png',logo:P5+'9240b.png',dark:1}
+];
+document.getElementById('cats').innerHTML=cats.map(c=>`<div class="cat"><img src="${A+c[1]}.png" alt=""><span>${c[0]}</span></div>`).join('');
+const grid=document.getElementById('grid');
+grid.innerHTML=cards.map(c=>`<article class="cd"><div class="ph"${c.dark?' style="background:#241f21"':''}><img src="${c.img}" alt="">${c.logo?`<div class="bl"><img src="${c.logo}" alt=""></div>`:''}<div class="pr"><b>₪140</b><s>₪150</s></div>${c.online?'<div class="on">מימוש אונליין</div>':''}</div><div class="bd"><div class="tx"><div class="t1">${c.b} ${c.s} ${c.d}</div><div>${c.l2.replace(/^₪150 /,'<span class="amt">₪150</span> ')}</div></div><div class="ft"><div class="dv"></div><div class="cta">לפרטים ובחירה</div>${c.multi?`<div class="wh"><span>איפה אפשר לממש</span><img src="${FWD}" alt=""></div>`:''}</div></div></article>`).join('');
+const sw=document.getElementById('sw');
+const tog=()=>{sw.classList.toggle('off');sw.setAttribute('aria-checked',!sw.classList.contains('off'))};
+sw.addEventListener('click',tog);sw.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tog()}});
+
+let cfg={lock:0,n:4,min:250,inter:'auto'},bad=0;
+const fine=matchMedia('(hover:hover) and (pointer:fine)');
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG'){bad++;send()}},true);
+const R=document.documentElement;
+function calc(){
+  const vw=innerWidth,pad=vw<600?14:24,c=Math.min(1198,vw-pad*2),g=c>=1100?29.333:20;
+  let cols=Math.max(1,Math.min(4,Math.floor((c+g)/(cfg.min+g))));
+  if(cfg.lock)cols=cfg.n;
+  R.style.setProperty('--cols',cols);R.style.setProperty('--cg',g+'px');R.style.setProperty('--rg',(c>=1100?30:20)+'px');
+  R.style.setProperty('--ar',cols===1?(332/164):(277.5/174));
+  const inter=cfg.inter==='auto'?(fine.matches&&vw>=1200?'hover':'touch'):cfg.inter;
+  grid.classList.toggle('hov',inter==='hover');grid.classList.toggle('touch',inter!=='hover');
+  return {vw,c,g,cols,inter};
+}
+function send(){
+  const s=calc(),f=grid.firstElementChild,ph=f.querySelector('.ph');
+  parent.postMessage({bl:1,...s,cw:f.getBoundingClientRect().width,ch:f.getBoundingClientRect().height,ih:ph.getBoundingClientRect().height,h:Math.ceil(document.body.getBoundingClientRect().height),bad},'*');
+}
+addEventListener('message',e=>{if(e.data&&e.data.cfg){cfg=e.data.cfg;send()}});
+addEventListener('resize',send);
+new ResizeObserver(send).observe(document.body);
+addEventListener('load',send);send();
+}
+</script>
+</template>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pv=$('pv'),w=$('w'),wn=$('wn'),mc=$('mc'),mcn=$('mcn'),lock=$('lock'),inter=$('inter'),fit=$('fit');
+const MODES=[[1,'Mobile',375],[2,'Small tablet',768],[3,'Large tablet',1024],[4,'Desktop',1440]];
+let lockN=4,last=null;
+
+// same logic as the page, used to compute ranges
+function lay(vw,min){const pad=vw<600?14:24,c=Math.min(1198,vw-pad*2),g=c>=1100?29.333:20;const cols=Math.max(1,Math.min(4,Math.floor((c+g)/(min+g))));return{c,g,cols,cw:(c-(cols-1)*g)/cols}}
+function ranges(min){const r={};for(let v=320;v<=1920;v++){const L=lay(v,min);const o=r[L.cols]||(r[L.cols]={from:v,to:v,cwMin:L.cw,cwMax:L.cw});o.to=v;o.cwMin=Math.min(o.cwMin,L.cw);o.cwMax=Math.max(o.cwMax,L.cw)}return r}
+
+const doc=$('page').innerHTML;
+pv.srcdoc='<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap" rel="stylesheet"></head><body>'+doc+'</body></html>';
+
+function renderModes(R){
+  $('modes').innerHTML=MODES.map(([n,t])=>{const r=R[n];return `<button class="mode" data-n="${n}"><span class="dots">${'<i></i>'.repeat(n)}</span><b>${n} ${n===1?'card':'cards'} · ${t}</b><span dir="ltr">${r?r.from+'–'+r.to+'px':(lock.checked?'Manually locked':'Not reachable with this setting')}</span></button>`}).join('');
+}
+function renderBP(R,cur){
+  $('bpMin').textContent=mc.value;
+  $('bpt').innerHTML=MODES.map(([n,t])=>{const r=R[n];if(!r)return `<tr><td>${n} · ${t}</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>`;
+    const p=v=>((v/277.5-1)*100).toFixed(1).replace('-0.0','0.0');
+    return `<tr data-go="${Math.round((r.from+r.to)/2)}" class="${cur===n?'cur':''}"><td>${n} · ${t}</td><td class="n">${r.from}–${r.to}px</td><td class="n">${r.cwMin.toFixed(1)}–${r.cwMax.toFixed(1)}px</td><td class="n">${p(r.cwMin)}% … ${p(r.cwMax)}%</td></tr>`}).join('');
+}
+let R=ranges(250);
+function cfg(){pv.contentWindow&&pv.contentWindow.postMessage({cfg:{lock:lock.checked?1:0,n:lockN,min:+mc.value,inter:inter.value}},'*')}
+function setW(v){v=Math.max(320,Math.min(1920,Math.round(v)));w.value=wn.value=v;size()}
+function size(){
+  const v=+w.value,avail=$('stage').clientWidth-40-50;
+  const s=fit.checked?Math.min(1,avail/v):1;
+  pv.style.width=v+'px';pv.style.transform=`scale(${s})`;
+  $('frame').style.width=v*s+'px';$('ruler').style.width=v*s+'px';
+  $('rl').textContent=v+'px'+(s<1?`  ·  preview at ${Math.round(s*100)}%`:'');
+  if(last)pv.style.height=last.h+'px',$('clip').style.height=last.h*s+'px';
+  pv.dataset.s=s;
+}
+function stats(d){
+  const base=277.5,pct=((d.cw/base-1)*100),sc=d.cw/base;
+  const items=[['Screen width',d.vw+'px'],['Content width',Math.round(d.c)+'px'],['Cards per row',d.cols,1],['Card size',d.cw.toFixed(1)+' × '+Math.round(d.ch)],['Change from base (277.5)',(pct>0?'+':'')+pct.toFixed(1)+'%  (×'+sc.toFixed(3)+')',1],['Image height',d.ih.toFixed(1)+'px'],['Gap between cards',(+d.g.toFixed(2))+'px'],['Card state',d.inter==='hover'?'Closed · hover to open':'Open (touch)']];
+  $('stats').innerHTML=items.map(([k,v,h])=>`<div class="st${h?' hi':''}"><span>${k}</span><b>${v}</b></div>`).join('');
+  document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',+b.dataset.n===d.cols));
+  renderBP(R,d.cols);
+  $('imgNote').classList.toggle('show',d.bad>0);
+}
+addEventListener('message',e=>{const d=e.data;if(!d||!d.bl)return;last=d;size();stats(d)});
+pv.addEventListener('load',cfg);
+
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;const n=+b.dataset.n;lockN=n;
+  const preset=MODES[n-1][2],r=R[n];
+  if(!lock.checked)setW(r?(preset>=r.from&&preset<=r.to?preset:Math.round((r.from+r.to)/2)):preset);
+  cfg();});
+$('bpt').addEventListener('click',e=>{const tr=e.target.closest('tr[data-go]');if(tr){lock.checked=false;renderModes(R);setW(+tr.dataset.go);cfg()}});
+w.addEventListener('input',()=>{wn.value=w.value;size()});
+wn.addEventListener('change',()=>setW(+wn.value));
+$('minus').onclick=()=>setW(+w.value-10);$('plus').onclick=()=>setW(+w.value+10);
+const mcUp=v=>{mc.value=mcn.value=v;R=ranges(+v);renderModes(R);cfg()};
+mc.addEventListener('input',()=>mcUp(mc.value));mcn.addEventListener('change',()=>mcUp(Math.max(180,Math.min(320,+mcn.value||250))));
+lock.addEventListener('change',()=>{renderModes(R);cfg()});
+inter.addEventListener('change',cfg);fit.addEventListener('change',size);
+addEventListener('resize',size);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='number')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){if(document.activeElement===w)return;setW(+w.value+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?50:10))}});
+
+// drag handles on the frame edges
+for(const [id,dir] of [['hl',-1],['hr',1]]){const h=$(id);let x0,w0;
+  h.addEventListener('pointerdown',e=>{x0=e.clientX;w0=+w.value;h.setPointerCapture(e.pointerId);h.classList.add('drag');pv.style.pointerEvents='none'});
+  h.addEventListener('pointermove',e=>{if(x0==null)return;const s=+pv.dataset.s||1;setW(w0+dir*2*(e.clientX-x0)/s)});
+  const up=()=>{x0=null;h.classList.remove('drag');pv.style.pointerEvents=''};h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);}
+
+renderModes(R);setW(1920);
+}
+</script>
+</body>
+</html>
